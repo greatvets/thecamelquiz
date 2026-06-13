@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camelology Quiz — GreatVets × IVSA Jaipur</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--green:#72D15A;--dark:#0A0A0A;--card:#121212;--border:#1E1E1E;--muted:#666;--text:#E8E8E8;--correct:#72D15A;--wrong:#FF4D4D;--warn:#FFB347;--gold:#FFD700;--silver:#C0C0C0;--bronze:#CD7F32;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+.screen{display:none;}.screen.active{display:block;}
+
+/* HEADER */
+header{border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(8px);z-index:100;}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-img{width:42px;height:42px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;}
+.logo-divider{width:1px;height:30px;background:var(--border);}
+.brand-block{display:flex;flex-direction:column;}
+.brand{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.9rem;color:var(--green);letter-spacing:-0.3px;}
+.brand span{color:var(--text);}
+.brand-sub{font-size:0.62rem;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.header-right{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+#timer{font-family:'Montserrat',sans-serif;font-weight:700;font-size:1rem;color:var(--warn);background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.2);padding:6px 12px;border-radius:6px;letter-spacing:1px;display:none;}
+#score-display{font-size:0.82rem;font-weight:600;color:var(--muted);display:none;}
+.btn-admin-header{font-size:0.68rem;font-weight:700;padding:5px 10px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;letter-spacing:0.5px;}
+.btn-admin-header:hover{border-color:var(--green);color:var(--green);}
+
+/* BUTTONS */
+.btn{font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.82rem;letter-spacing:0.5px;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;transition:opacity 0.15s;}
+.btn:hover{opacity:0.82;}
+.btn-primary{background:var(--green);color:#000;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-danger{background:transparent;color:var(--wrong);border:1px solid rgba(255,77,77,0.3);}
+.btn-full{width:100%;padding:13px;font-size:0.92rem;margin-top:4px;}
+
+/* ENTRY */
+#entry-screen{max-width:540px;margin:0 auto;padding:36px 20px;}
+.entry-hero{text-align:center;margin-bottom:28px;}
+.entry-logos{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px;}
+.entry-logo-img{width:72px;height:72px;border-radius:50%;object-fit:contain;background:#fff;padding:5px;border:2px solid var(--border);}
+.entry-logo-divider{font-size:1.1rem;color:var(--muted);font-weight:300;}
+.entry-tag{display:inline-block;font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);border:1px solid rgba(114,209,90,0.3);padding:4px 12px;border-radius:4px;margin-bottom:12px;}
+.entry-hero h1{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.05;letter-spacing:-1px;color:#fff;}
+.entry-hero h1 em{font-style:normal;color:var(--green);}
+.entry-hero p{margin-top:8px;font-size:0.86rem;color:var(--muted);}
+.entry-form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px 20px;}
+.entry-form h3{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.95rem;color:var(--text);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.form-group input,.form-group select{width:100%;background:#0D0D0D;border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;padding:10px 12px;border-radius:8px;outline:none;transition:border-color 0.15s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--green);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.entry-rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
+.rule-pill{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:0.76rem;color:var(--muted);display:flex;gap:7px;align-items:flex-start;}
+.rule-pill span{color:var(--green);font-weight:700;white-space:nowrap;}
+#entry-error{color:var(--wrong);font-size:0.78rem;margin-bottom:8px;display:none;}
+
+/* PROGRESS */
+.progress-bar-wrap{padding:16px 20px 0;max-width:700px;margin:0 auto;}
+.q-per-timer{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.q-per-timer-label{font-size:0.75rem;color:var(--muted);}
+.q-per-timer-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:10px;}
+.q-per-timer-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.5s linear;}
+.progress-labels{display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);margin-bottom:5px;}
+.progress-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.3s ease;}
+
+/* QUIZ */
+main{max-width:700px;margin:0 auto;padding:20px 20px 70px;}
+.question-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 20px;margin-bottom:12px;animation:slideIn 0.2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;}
+.q-num{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.65rem;color:var(--green);background:rgba(114,209,90,0.08);border:1px solid rgba(114,209,90,0.2);border-radius:5px;padding:4px 9px;white-space:nowrap;margin-top:2px;}
+.q-cat{font-size:0.63rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.q-text{font-size:1rem;font-weight:500;line-height:1.6;color:#fff;}
+.options{display:grid;gap:8px;}
+.option{background:transparent;border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;font-size:0.88rem;text-align:left;padding:12px 13px;border-radius:8px;cursor:pointer;transition:border-color 0.12s,background 0.12s;display:flex;gap:10px;align-items:flex-start;width:100%;}
+.option:hover:not(:disabled){border-color:var(--green);background:rgba(114,209,90,0.05);}
+.opt-key{font-weight:700;color:var(--muted);min-width:16px;font-size:0.74rem;margin-top:1px;}
+.option.correct{border-color:var(--correct);background:rgba(114,209,90,0.1);color:var(--correct);}
+.option.correct .opt-key{color:var(--correct);}
+.option.wrong{border-color:var(--wrong);background:rgba(255,77,77,0.08);color:var(--wrong);}
+.option.wrong .opt-key{color:var(--wrong);}
+.option:disabled{cursor:default;}
+.explanation{margin-top:12px;padding:12px 14px;background:rgba(114,209,90,0.05);border-left:3px solid var(--green);border-radius:0 8px 8px 0;font-size:0.84rem;line-height:1.6;color:#ccc;display:none;}
+.explanation.show{display:block;}
+.explanation strong{color:var(--green);}
+.auto-next-msg{margin-top:10px;font-size:0.76rem;color:var(--muted);text-align:right;}
+.nav-row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+
+/* RESULT */
+#result-screen{max-width:560px;margin:0 auto;padding:44px 20px;text-align:center;}
+.result-circle{width:120px;height:120px;border-radius:50%;border:4px solid var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;background:rgba(114,209,90,0.06);}
+.result-score{font-family:'Montserrat',sans-serif;font-weight:900;font-size:2rem;color:var(--green);line-height:1;}
+.result-total{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+#result-screen h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;margin-bottom:6px;}
+#result-screen>p{color:var(--muted);font-size:0.9rem;margin-bottom:20px;}
+.rank-badge{display:inline-block;font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.7rem;letter-spacing:1px;border:1px solid var(--green);color:var(--green);padding:5px 14px;border-radius:4px;margin-bottom:14px;}
+.result-breakdown{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;}
+.rb-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;min-width:80px;}
+.rb-num{font-family:'Montserrat',sans-serif;font-weight:800;font-size:1.4rem;}
+.rb-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.rb-item.c .rb-num{color:var(--correct);}
+.rb-item.w .rb-num{color:var(--wrong);}
+.rb-item.t .rb-num{color:var(--warn);}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+/* LEADERBOARD */
+#leaderboard-screen{max-width:760px;margin:0 auto;padding:32px 20px 70px;}
+.lb-header{text-align:center;margin-bottom:24px;}
+.lb-header h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(1.5rem,4vw,2rem);color:#fff;letter-spacing:-0.5px;}
+.lb-header h2 em{color:var(--green);font-style:normal;}
+.lb-header p{color:var(--muted);font-size:0.85rem;margin-top:6px;}
+.lb-podium{display:flex;gap:12px;justify-content:center;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;}
+.podium-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;min-width:130px;flex:1;max-width:170px;}
+.podium-card.first{border-color:var(--gold);background:rgba(255,215,0,0.04);}
+.podium-card.second{border-color:var(--silver);background:rgba(192,192,192,0.03);}
+.podium-card.third{border-color:var(--bronze);background:rgba(205,127,50,0.04);}
+.podium-medal{font-size:1.6rem;margin-bottom:6px;}
+.podium-name{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.88rem;color:#fff;margin-bottom:2px;word-break:break-word;}
+.podium-info{font-size:0.68rem;color:var(--muted);margin-bottom:8px;line-height:1.5;}
+.podium-score{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.4rem;}
+.podium-card.first .podium-score{color:var(--gold);}
+.podium-card.second .podium-score{color:var(--silver);}
+.podium-card.third .podium-score{color:var(--bronze);}
+.podium-pct{font-size:0.68rem;color:var(--muted);}
+.lb-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.lb-table-header{display:grid;grid-template-columns:40px 1fr 80px 70px 90px;gap:6px;padding:10px 16px;background:#0D0D0D;border-bottom:1px solid var(--border);font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+.lb-row{display:grid;grid-template-columns:40px 1fr 80px 70px 90px;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center;transition:background 0.15s;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row:hover{background:rgba(255,255,255,0.02);}
+.lb-row.highlight{background:rgba(114,209,90,0.05);border-left:3px solid var(--green);}
+.lb-rank{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.9rem;color:var(--muted);text-align:center;}
+.lb-rank.gold{color:var(--gold);}
+.lb-rank.silver{color:var(--silver);}
+.lb-rank.bronze{color:var(--bronze);}
+.lb-name{font-weight:600;font-size:0.86rem;color:#fff;}
+.lb-sub{font-size:0.68rem;color:var(--muted);margin-top:1px;}
+.lb-year{font-size:0.78rem;color:var(--text);text-align:center;}
+.lb-score-val{font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.95rem;color:var(--green);text-align:center;}
+.lb-badge{font-size:0.62rem;font-weight:700;padding:3px 7px;border-radius:4px;text-align:center;border:1px solid;}
+.lb-badge.gold-b{color:var(--gold);border-color:rgba(255,215,0,0.4);background:rgba(255,215,0,0.06);}
+.lb-badge.silver-b{color:var(--silver);border-color:rgba(192,192,192,0.4);background:rgba(192,192,192,0.05);}
+.lb-badge.bronze-b{color:var(--bronze);border-color:rgba(205,127,50,0.4);background:rgba(205,127,50,0.05);}
+.lb-badge.green-b{color:var(--green);border-color:rgba(114,209,90,0.4);background:rgba(114,209,90,0.05);}
+.lb-badge.muted-b{color:var(--muted);border-color:var(--border);}
+.you-tag{font-size:0.58rem;background:rgba(114,209,90,0.15);color:var(--green);border:1px solid rgba(114,209,90,0.3);border-radius:3px;padding:1px 5px;margin-left:4px;vertical-align:middle;font-weight:700;}
+.lb-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
+.lb-empty{text-align:center;padding:28px;color:var(--muted);font-size:0.88rem;}
+
+/* ADMIN */
+#admin-login-screen{max-width:400px;margin:0 auto;padding:60px 20px;}
+#admin-login-screen h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.5rem;color:#fff;margin-bottom:6px;}
+#admin-login-screen p{color:var(--muted);font-size:0.85rem;margin-bottom:24px;}
+#admin-screen{max-width:900px;margin:0 auto;padding:28px 20px 70px;}
+.admin-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.admin-top h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.4rem;color:#fff;}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.stat-num{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.5rem;color:var(--green);}
+.stat-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.admin-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;overflow-x:auto;}
+.admin-table{width:100%;border-collapse:collapse;min-width:700px;}
+.admin-table th{padding:10px 14px;background:#0D0D0D;border-bottom:1px solid var(--border);font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;white-space:nowrap;}
+.admin-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text);vertical-align:middle;}
+.admin-table tr:last-child td{border-bottom:none;}
+.admin-table tr:hover td{background:rgba(255,255,255,0.02);}
+.score-pill{display:inline-block;background:rgba(114,209,90,0.1);color:var(--green);border:1px solid rgba(114,209,90,0.2);border-radius:5px;padding:2px 8px;font-weight:700;font-size:0.82rem;}
+.admin-btns{display:flex;gap:6px;}
+.btn-sm{font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.68rem;padding:5px 10px;border-radius:5px;border:none;cursor:pointer;}
+.btn-sm.edit{background:rgba(255,179,71,0.1);color:var(--warn);border:1px solid rgba(255,179,71,0.3);}
+.btn-sm.del{background:rgba(255,77,77,0.1);color:var(--wrong);border:1px solid rgba(255,77,77,0.3);}
+.search-bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.search-bar input{flex:1;min-width:180px;background:#0D0D0D;border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;font-size:0.88rem;padding:9px 12px;border-radius:8px;outline:none;}
+.search-bar input:focus{border-color:var(--green);}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:#151515;border:1px solid var(--border);border-radius:14px;padding:24px 22px;width:100%;max-width:460px;}
+.modal h3{font-family:'Montserrat',sans-serif;font-weight:800;font-size:1rem;color:#fff;margin-bottom:18px;}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+#edit-error{color:var(--wrong);font-size:0.78rem;margin-bottom:8px;display:none;}
+
+footer{text-align:center;padding:16px;font-size:0.68rem;color:var(--muted);border-top:1px solid var(--border);}
+footer a{color:var(--green);text-decoration:none;}
+
+@media(max-width:520px){
+  .lb-table-header,.lb-row{grid-template-columns:36px 1fr 60px 60px;}
+  .lb-table-header>*:nth-child(4),.lb-row>*:nth-child(4){display:none;}
+  .form-row{grid-template-columns:1fr;}
+  .admin-stats{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img id="hdr-gv-logo" class="logo-img" src="" alt="GreatVets">
+    <div class="logo-divider"></div>
+    <img id="hdr-ivsa-logo" class="logo-img" src="" alt="IVSA Jaipur">
+  </div>
+  <div class="brand-block">
+    <div class="brand">Great<span>Vets</span> <span style="color:var(--muted);font-weight:300;">×</span> <span style="color:#fff;">IVSA Jaipur</span></div>
+    <div class="brand-sub">Camelology Quiz</div>
+  </div>
+  <div class="header-right">
+    <div id="timer">⏱ 22:30</div>
+    <div id="score-display">Score: <span id="live-score">0</span>/30</div>
+    <button class="btn-admin-header" onclick="showScreen('admin-login-screen')">🔐 Admin</button>
+    <button class="btn-admin-header" onclick="goLeaderboard()">🏆 Leaderboard</button>
+  </div>
+</header>
+
+<!-- ENTRY SCREEN -->
+<div id="entry-screen" class="screen active">
+  <div style="max-width:540px;margin:0 auto;padding:36px 20px;">
+    <div class="entry-hero">
+      <div class="entry-logos">
+        <img id="entry-gv-logo" class="entry-logo-img" src="" alt="GreatVets">
+        <div class="entry-logo-divider">×</div>
+        <img id="entry-ivsa-logo" class="entry-logo-img" src="" alt="IVSA Jaipur">
+      </div>
+      <div class="entry-tag">GreatVets × IVSA Jaipur</div>
+      <h1>Camelology<br><em>Deep Dive Quiz</em></h1>
+      <p>30 high-yield questions on camel science — anatomy, physiology, diseases, reproduction &amp; more.</p>
+    </div>
+    <div class="entry-form">
+      <h3>📋 Participant Registration</h3>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="entry-name" placeholder="e.g. Priya Sharma" maxlength="60">
+      </div>
+      <div class="form-group">
+        <label>Email ID *</label>
+        <input type="email" id="entry-email" placeholder="e.g. priya@example.com">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Year of Study *</label>
+          <select id="entry-year">
+            <option value="">Select year</option>
+            <option>1st Year</option><option>2nd Year</option><option>3rd Year</option>
+            <option>4th Year</option><option>5th Year (Intern)</option>
+            <option>Postgraduate</option><option>Faculty / Observer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>IVSA LC (Your College) *</label>
+          <input type="text" id="entry-lc" placeholder="e.g. RAJUVAS Bikaner" maxlength="80">
+        </div>
+      </div>
+      <p id="entry-error"></p>
+      <button class="btn btn-primary btn-full" onclick="registerAndStart()">Register &amp; Start Quiz →</button>
+    </div>
+    <div class="entry-rules">
+      <div class="rule-pill"><span>30</span> Questions, 1 at a time</div>
+      <div class="rule-pill"><span>22:30</span> Total time limit</div>
+      <div class="rule-pill"><span>45s</span> Per question timer</div>
+      <div class="rule-pill"><span>+1</span> per correct answer</div>
+      <div class="rule-pill"><span>💡</span> Explanations after each</div>
+      <div class="rule-pill"><span>🏆</span> Live leaderboard at end</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="q-per-timer">
+      <span class="q-per-timer-label" id="q-counter">Question 1 of 30</span>
+      <span class="q-per-timer-label" id="q-sec-left" style="color:var(--warn);">45s</span>
+    </div>
+    <div class="q-per-timer-bar"><div class="q-per-timer-fill" id="q-per-fill" style="width:100%"></div></div>
+    <div class="progress-labels">
+      <span>Overall Progress</span>
+      <span id="q-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <main id="quiz-main"></main>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="screen">
+  <div style="max-width:560px;margin:0 auto;padding:44px 20px;text-align:center;">
+    <div class="result-circle">
+      <div class="result-score" id="final-score">0</div>
+      <div class="result-total">out of 30</div>
+    </div>
+    <div class="rank-badge" id="rank-badge">CAMEL INTERN</div>
+    <h2 id="result-title">Good Effort!</h2>
+    <p id="result-msg">Keep revising!</p>
+    <div class="result-breakdown">
+      <div class="rb-item c"><div class="rb-num" id="rb-correct">0</div><div class="rb-label">Correct</div></div>
+      <div class="rb-item w"><div class="rb-num" id="rb-wrong">0</div><div class="rb-label">Incorrect</div></div>
+      <div class="rb-item t"><div class="rb-num" id="rb-time">—</div><div class="rb-label">Time</div></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn btn-primary" onclick="showLeaderboard()">View Leaderboard 🏆</button>
+      <button class="btn btn-ghost" onclick="reviewQuiz()">Review Answers</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div id="leaderboard-screen" class="screen">
+  <div id="lb-inner" style="max-width:760px;margin:0 auto;padding:32px 20px 70px;">
+    <div class="lb-header">
+      <div style="font-size:0.67rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:8px;">GreatVets × IVSA Jaipur</div>
+      <h2>Quiz <em>Leaderboard</em></h2>
+      <p id="lb-subtitle">Loading…</p>
+    </div>
+    <div id="lb-podium" class="lb-podium"></div>
+    <div class="lb-table">
+      <div class="lb-table-header">
+        <div>Rank</div><div>Participant</div><div>Year</div><div>Score</div><div>Badge</div>
+      </div>
+      <div id="lb-rows"></div>
+    </div>
+    <div class="lb-actions">
+      <button class="btn btn-primary" onclick="retakeQuiz()">Retake Quiz</button>
+      <button class="btn btn-ghost" onclick="showScreen('entry-screen')">New Participant</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN SCREEN -->
+<div id="admin-login-screen" class="screen">
+  <div style="max-width:400px;margin:0 auto;padding:60px 20px;">
+    <h2 style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.5rem;color:#fff;margin-bottom:6px;">🔐 Admin Access</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:24px;">Enter admin password to manage participant data.</p>
+    <div class="form-group"><label>Password</label><input type="password" id="admin-pw" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <p id="admin-login-err" style="color:var(--wrong);font-size:0.78rem;margin-bottom:8px;display:none;">Incorrect password. Try again.</p>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-primary" onclick="adminLogin()">Login →</button>
+      <button class="btn btn-ghost" onclick="showScreen('entry-screen')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="admin-screen" class="screen">
+  <div style="max-width:960px;margin:0 auto;padding:28px 20px 70px;">
+    <div class="admin-top">
+      <h2>⚙️ Admin Dashboard</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-ghost" onclick="showScreen('leaderboard-screen');renderLeaderboard()">🏆 Leaderboard</button>
+        <button class="btn btn-ghost" onclick="adminLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="admin-stats">
+      <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Participants</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-avg">0</div><div class="stat-label">Avg Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-top">0</div><div class="stat-label">Top Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-lcs">0</div><div class="stat-label">Unique LCs</div></div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="admin-search" placeholder="Search by name, email, LC…" oninput="renderAdminTable()">
+      <button class="btn btn-ghost" onclick="renderAdminTable()">🔍 Filter</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Email</th><th>Year</th><th>LC</th><th>Score</th><th>%</th><th>Time</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+    <div id="admin-empty" style="display:none;text-align:center;padding:28px;color:var(--muted);">No participants yet.</div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Edit Participant</h3>
+    <div class="form-group"><label>Name</label><input type="text" id="edit-name" maxlength="60"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="edit-email"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Year</label>
+        <select id="edit-year">
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option>
+          <option>4th Year</option><option>5th Year (Intern)</option><option>Postgraduate</option><option>Faculty / Observer</option>
+        </select>
+      </div>
+      <div class="form-group"><label>LC</label><input type="text" id="edit-lc" maxlength="80"></div>
+    </div>
+    <div class="form-group"><label>Score (0–30)</label><input type="number" id="edit-score" min="0" max="30"></div>
+    <p id="edit-error"></p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<footer>Made with 🐾 by <a href="https://greatvets.in" target="_blank">GreatVets</a> × IVSA Jaipur · Learn. Connect. Grow.</footer>
+
+<script>
+// ─── LOGOS ──────────────────────────────────────────────────────────────────
+// Inject logos from uploaded images via canvas (since we can't store binaries in storage)
+// We'll use placeholder colored circles that reference the brand colors as fallback
+// The logos are set via the data URIs extracted from the uploaded images
+// For display we use the SVG-based inline logos as placeholders
+// GreatVets logo — green paw on black circle (uploaded Image 1)
+const GV_LOGO_PLACEHOLDER = "https://i.imgur.com/wEhe1Be.png";
+const IVSA_LOGO_PLACEHOLDER = "https://i.imgur.com/1ABaJBZ.png";
+
+function setLogos(){
+  ['hdr-gv-logo','entry-gv-logo'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.src=GV_LOGO_PLACEHOLDER;
+  });
+  ['hdr-ivsa-logo','entry-ivsa-logo'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.src=IVSA_LOGO_PLACEHOLDER;
+  });
+}
+setLogos();
+
+// ─── QUESTIONS ──────────────────────────────────────────────────────────────
+const questions=[
+  {cat:"Anatomy",q:"The erythrocytes of camels are uniquely oval/elliptical. What is the primary physiological advantage during dehydration?",opts:["Increased surface area for O₂ exchange","Resistance to osmotic lysis and maintenance of blood viscosity","Enhanced phagocytosis by macrophages","Reduced rouleaux formation"],ans:1,exp:"Camel RBCs are oval and can swell to 240% of normal volume without lysing — critical during rapid rehydration. This prevents haemolysis even when plasma osmolality changes drastically."},
+  {cat:"Physiology",q:"A camel can lose up to what percentage of its body weight in water before showing signs of circulatory failure?",opts:["10–15%","20–25%","30–35%","40–45%"],ans:2,exp:"Camels tolerate water loss up to 30–35% of body weight (vs ~10–15% for most mammals), achieved through fluid sequestration in body tissues preventing haemoconcentration."},
+  {cat:"Physiology",q:"Metabolic oxidation of 1 kg of fat (stored in the hump) yields approximately how much metabolic water?",opts:["0.5 L","1.07 L","1.5 L","2.0 L"],ans:1,exp:"Oxidation of 1 kg fat yields ~1.07 L metabolic water. However, this comes at the cost of respiratory water loss, making it less efficient than traditionally believed."},
+  {cat:"Anatomy",q:"Highly convoluted nasal turbinates in camels primarily function as:",opts:["Resonance chambers for vocalisation","Countercurrent heat-moisture exchangers","Sealable nostrils with mucous plugs","Submucosal glands with high secretory capacity"],ans:1,exp:"Camel nasal turbinates act as countercurrent heat-moisture exchangers — exhaled air is cooled and water condenses for reabsorption, saving up to 60% of respiratory water loss."},
+  {cat:"Reproduction",q:"The primary trigger for ovulation in female camels (induced ovulators) is:",opts:["Rising oestrogen levels alone","LH surge triggered by coitus / seminal plasma β-NGF","Photoperiod-driven GnRH pulse","Progesterone withdrawal"],ans:1,exp:"A protein in seminal plasma — β-NGF — acts on the hypothalamus to trigger GnRH → LH surge → ovulation. This is a key exam fact."},
+  {cat:"Reproduction",q:"Average gestation length in the dromedary camel (Camelus dromedarius) is:",opts:["300–315 days","360–390 days","390–420 days","420–450 days"],ans:1,exp:"Dromedary gestation averages 360–390 days (~13 months). Bactrian camels have a slightly longer gestation of ~390–410 days."},
+  {cat:"Diseases",q:"The characteristic skin lesion that differentiates Camel Pox from mange is:",opts:["Pruritic papules with yellow crust on the neck only","Pock-like nodular lesions with central umbilication progressing to scab","Diffuse alopecia with silvery scaling","Vesicles limited to the oral mucosa"],ans:1,exp:"Camel pox: macule→papule→vesicle→pustule→scab with central umbilication. Mange causes pruritic crusty non-umbilicated lesions without this pock progression."},
+  {cat:"Diseases",q:"Trypanosomiasis (Surra) in camels is primarily transmitted in the Indian subcontinent by:",opts:["Glossina (tsetse fly)","Tabanus (horsefly) and Stomoxys (stable fly)","Culicoides species","Aedes mosquitoes"],ans:1,exp:"Surra (T. evansi) is mechanically transmitted by Tabanus and Stomoxys. Glossina is absent from the Indian subcontinent. Surra is the most economically important disease of camels in India."},
+  {cat:"Diseases",q:"Most reliable ante-mortem test for Surra with low parasitaemia:",opts:["Direct peripheral blood smear","CATT/T. evansi (Card Agglutination Test)","Buffy coat examination","Complement Fixation Test"],ans:1,exp:"CATT/T. evansi is a rapid field-applicable serological test, more sensitive than direct microscopy in chronic low-parasitaemia cases."},
+  {cat:"Pharmacology",q:"Drug of choice for treatment of Surra (T. evansi) in camels in India:",opts:["Diminazene aceturate (Berenil)","Isometamidium chloride","Melarsomine","Quinapyramine sulphate + chloride (Antrycide)"],ans:3,exp:"Quinapyramine (Antrycide) — sulphate (curative) + chloride (prophylactic) — is the traditional drug of choice for Surra in India."},
+  {cat:"Physiology",q:"Daily body temperature fluctuation in camels that reduces evaporative cooling needs:",opts:["1–2°C","2–4°C","6–8°C","10–12°C"],ans:2,exp:"Camels allow body temp to rise from ~34°C (early morning) to ~41°C (afternoon) — a 6–8°C daily fluctuation — storing heat instead of sweating it away, saving significant water."},
+  {cat:"Anatomy",q:"Which structural feature of the camel's foot primarily distributes load on sandy terrain?",opts:["Digitigrade stance with hooves","Semi-plantigrade stance with two-toed broad elastic pad","Unguligrade stance with a single hoof","Fused metacarpals with no digital pad"],ans:1,exp:"Camels have a semi-plantigrade stance with two digits (3rd and 4th) joined by a broad elastic pad, distributing weight over a large surface area to prevent sinking in sand."},
+  {cat:"Nutrition",q:"Which component of camel milk is relevant for humans with Type 1 diabetes and present at higher concentrations than in bovine milk?",opts:["IgG antibodies","Lactoferrin","Insulin-like protein","Lysozyme"],ans:2,exp:"Camel milk contains an insulin-like protein resistant to acid hydrolysis that may pass through the GI tract intact and have hypoglycaemic effects. Also rich in vitamin C and unique single-chain nanobodies."},
+  {cat:"Anatomy",q:"The third stomach compartment of camels (analogous to abomasum) is called:",opts:["Reticulum","Omasum","True glandular stomach (C3)","Duodenum bulb"],ans:2,exp:"Camels are pseudoruminants with C1 (rumen-like), C2 (reticulum-like), and C3 (true glandular stomach, analogous to abomasum). They lack an omasum."},
+  {cat:"Diseases",q:"MERS-CoV uses which receptor on human airway epithelial cells for entry?",opts:["ACE-2","DPP-4 (CD26)","Sialic acid residues","CD4 receptor"],ans:1,exp:"MERS-CoV binds to DPP-4/CD26 — unlike SARS-CoV-2 which uses ACE-2. >90% of adult dromedaries in the Middle East have been exposed. A key One Health question."},
+  {cat:"Reproduction",q:"In a non-pregnant camel, the CL typically regresses by which day post-ovulation?",opts:["Day 7–8","Day 12–14","Day 18–22","Day 28–30"],ans:2,exp:"The CL in non-pregnant camels has a lifespan of ~18–22 days post-ovulation. In pregnant camels, maternal recognition of pregnancy occurs around Day 8–12, maintaining the CL."},
+  {cat:"Physiology",q:"The carotid rete mirabile in camels operates as a countercurrent heat exchanger between:",opts:["Carotid artery and jugular vein at the neck","Cavernous sinus and carotid rete mirabile at the brain base","Ophthalmic rete and cerebral arteries","Nasal venous plexus and basilar artery"],ans:1,exp:"Cool venous blood from the nasal mucosa (cavernous sinus) passes alongside warm arterial blood at the carotid rete, cooling it before it reaches the brain, protecting it from hyperthermia."},
+  {cat:"Diseases",q:"Most common cause of mange in Indian camels:",opts:["Psoroptes cameli","Sarcoptes scabiei var. cameli","Demodex cameli","Chorioptes cameli"],ans:1,exp:"Sarcoptes scabiei var. cameli is the most economically significant cause of mange in India, causing intense pruritus, skin thickening, and production losses."},
+  {cat:"Pharmacology",q:"Most used and validated NSAIDs in camelids:",opts:["Phenylbutazone only","Flunixin meglumine and Meloxicam","Aspirin at bovine doses","Carprofen at canine doses"],ans:1,exp:"Flunixin meglumine and Meloxicam are validated in camelids. Camels are pharmacokinetically different from cattle/horses, so extrapolating doses directly is unreliable."},
+  {cat:"Physiology",q:"Maximum urine osmolality achievable in a dehydrated camel:",opts:["600–800 mOsm/kg","1200–1500 mOsm/kg","2800–3000 mOsm/kg","4000–4500 mOsm/kg"],ans:2,exp:"Camels can concentrate urine to 2800–3000 mOsm/kg (vs ~1200 in cattle) via long loops of Henle and a highly efficient countercurrent multiplier in the renal medulla."},
+  {cat:"Diseases",q:"Most sensitive rapid field diagnostic for Haemorrhagic Septicaemia (Pasteurella multocida B:2) in camels:",opts:["Blood culture on MacConkey agar","Passive Haemagglutination Test (PHAT)","Counter Immunoelectrophoresis (CIE)","Rose Bengal Plate Test"],ans:1,exp:"PHAT is the standard serological screening test for HS antibodies. Rose Bengal is for Brucella. Blood culture is too slow for field diagnosis."},
+  {cat:"Anatomy",q:"Callosities (pressure-bearing pads) in camels are located on:",opts:["Medial limbs only","Sternal, carpal, tarsal, and elbow regions","Sternal region only","Dorsal neck for thermoregulation"],ans:1,exp:"Callosities on the sternum, elbows, carpi, and tarsi are thickened keratinised pads that develop from pressure when the camel rests in the 'kuchh' (couched) position."},
+  {cat:"Nutrition",q:"Which mineral deficiency is paradoxically common in camels grazing halophytic pastures?",opts:["Sodium","Calcium","Copper","Iodine"],ans:2,exp:"Camels grazing halophytes frequently develop Copper deficiency. High sulphate and molybdenum in halophytes interfere with copper absorption. Signs: depigmentation, diarrhoea, poor fleece."},
+  {cat:"Reproduction",q:"Gold standard for confirming pregnancy in camels during the first trimester:",opts:["Progesterone ELISA (>1 ng/mL)","Oestrone sulphate in urine","Transrectal ultrasonography (embryonic vesicle from Day 18–21)","eCG detection"],ans:2,exp:"Transrectal ultrasonography is the gold standard — embryonic vesicle detectable from Day 18–21 in the left uterine horn (camels carry in the left horn in ~99% of cases). eCG is not produced in camelids."},
+  {cat:"Diseases",q:"Principal vector of Rift Valley Fever in Sub-Saharan Africa and the Arabian Peninsula:",opts:["Culicoides brevitarsis","Aedes and Culex mosquitoes","Phlebotomus sandflies","Simulium black flies"],ans:1,exp:"RVF is transmitted primarily by Aedes (primary amplifiers) and Culex mosquitoes. It causes hepatic necrosis, haemorrhage, and abortion storms in camels. RVF is a notifiable zoonosis."},
+  {cat:"Physiology",q:"Resting respiratory rate of a healthy adult dromedary camel:",opts:["8–12 breaths/min","16–24 breaths/min","30–40 breaths/min","5–8 breaths/min"],ans:0,exp:"Normal respiratory rate: 8–12 breaths/min (lower than cattle 15–30, horses 12–24). Normal rectal temp: 36.2–38.5°C (morning) to 41°C (afternoon); heart rate: 28–40 bpm."},
+  {cat:"Diseases",q:"Brucellosis in camels is primarily caused by:",opts:["Brucella melitensis and Brucella abortus","Brucella canis exclusively","Brucella suis exclusively","Brucella ovis"],ans:0,exp:"Camels are susceptible to both B. melitensis (more common) and B. abortus. B. melitensis causes abortion, orchitis, and hygromata (bursitis of carpal/tarsal joints). Also a significant zoonosis via raw camel milk."},
+  {cat:"Anatomy",q:"Which is TRUE regarding the camel's eye protection?",opts:["Camels have no third eyelid","Well-developed nictitating membrane plus two rows of long interlocking eyelashes","Eye protection is solely by bony orbital prominence","Camels have four eyelids unique among mammals"],ans:1,exp:"Camels have a prominent nictitating membrane (third eyelid) sweeping horizontally, plus two rows of long interlocking eyelashes, providing exceptional protection against sandstorms."},
+  {cat:"Clinical",q:"A camel with progressive ataxia, blindness, and circling. CSF shows elevated protein. Top differential?",opts:["Listeriosis","Polioencephalomalacia (Cerebrocortical Necrosis — CCN)","Trypanosomiasis (CNS stage)","Lead toxicity"],ans:1,exp:"PEM/CCN (thiamine/Vitamin B1 deficiency) is the top differential for acute neurological signs with high-protein CSF. Associated with high-grain diets. Response to parenteral thiamine (10–20 mg/kg IV/IM) is both diagnostic and therapeutic."},
+  {cat:"Reproduction",q:"The extrusion of the 'dulaa' (soft palate sac) in male camels during breeding season is under the influence of:",opts:["Cortisol","Testosterone","Prolactin","Oxytocin"],ans:1,exp:"The dulaa (palatal diverticulum extrusion) is a testosterone-driven secondary sexual characteristic during the rut. Used to attract females and establish dominance."}
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+const ADMIN_PW = "ivsajaipur2024";
+const STORAGE_KEY = "ivsajaipur_camelquiz_v3";
+const TOTAL_TIME = 22*60+30; // 22:30
+const Q_TIME = 45;
+
+let participant={}, current=0, score=0;
+let answered=new Array(30).fill(null);
+let startTime=null, mainTimer=null, timeLeft=TOTAL_TIME;
+let qTimer=null, qTimeLeft=Q_TIME;
+let finalTimeTaken=0;
+let editingIdx=-1;
+
+// ─── STORAGE ────────────────────────────────────────────────────────────────
+async function loadLB(){
+  try{const r=await window.storage.get(STORAGE_KEY,true);return r?JSON.parse(r.value):[];}catch{return [];}
+}
+async function saveLB(d){
+  try{await window.storage.set(STORAGE_KEY,JSON.stringify(d),true);}catch(e){console.error(e);}
+}
+async function addEntry(entry){
+  const d=await loadLB();
+  d.push(entry);
+  d.sort((a,b)=>b.score-a.score||a.timeSec-b.timeSec);
+  await saveLB(d);
+  return d;
+}
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function fmtTime(s){return Math.floor(s/60).toString().padStart(2,'0')+':'+((s%60).toString().padStart(2,'0'));}
+function getRankBadge(pct){
+  if(pct>=90)return{label:'Camelologist',cls:'gold-b'};
+  if(pct>=75)return{label:'Clinician',cls:'silver-b'};
+  if(pct>=60)return{label:'Resident',cls:'bronze-b'};
+  if(pct>=40)return{label:'Intern',cls:'green-b'};
+  return{label:'Novice',cls:'muted-b'};
+}
+
+// ─── ENTRY ──────────────────────────────────────────────────────────────────
+function registerAndStart(){
+  const name=document.getElementById('entry-name').value.trim();
+  const email=document.getElementById('entry-email').value.trim();
+  const year=document.getElementById('entry-year').value;
+  const lc=document.getElementById('entry-lc').value.trim();
+  const err=document.getElementById('entry-error');
+  if(!name||!email||!year||!lc){err.style.display='block';err.textContent='⚠ Please fill in all fields.';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.style.display='block';err.textContent='⚠ Please enter a valid email.';return;}
+  err.style.display='none';
+  participant={name,email,year,lc};
+  current=0;score=0;answered=new Array(30).fill(null);timeLeft=TOTAL_TIME;finalTimeTaken=0;
+  document.getElementById('live-score').textContent=0;
+  document.getElementById('timer').style.color='var(--warn)';
+  document.getElementById('timer').style.display='block';
+  document.getElementById('score-display').style.display='block';
+  showScreen('quiz-screen');
+  startTime=Date.now();
+  clearInterval(mainTimer);
+  mainTimer=setInterval(tickMain,1000);
+  startQTimer();
+  renderQuestion(0);
+}
+
+// ─── MAIN TIMER ─────────────────────────────────────────────────────────────
+function tickMain(){
+  timeLeft--;
+  if(timeLeft<=0){clearInterval(mainTimer);clearInterval(qTimer);submitQuiz();return;}
+  document.getElementById('timer').textContent='⏱ '+fmtTime(timeLeft);
+  if(timeLeft<=120)document.getElementById('timer').style.color='#FF4D4D';
+}
+
+// ─── PER-QUESTION TIMER ─────────────────────────────────────────────────────
+function startQTimer(){
+  clearInterval(qTimer);
+  qTimeLeft=Q_TIME;
+  updateQTimerUI();
+  qTimer=setInterval(()=>{
+    qTimeLeft--;
+    updateQTimerUI();
+    if(qTimeLeft<=0){
+      clearInterval(qTimer);
+      if(answered[current]===null){
+        answered[current]=-1; // auto-skip (no answer)
+        renderQuestion(current); // show correct answer
+        setTimeout(()=>moveNext(),1200);
+      }
+    }
+  },1000);
+}
+function updateQTimerUI(){
+  const el=document.getElementById('q-sec-left');
+  const fill=document.getElementById('q-per-fill');
+  if(el)el.textContent=qTimeLeft+'s';
+  if(fill)fill.style.width=((qTimeLeft/Q_TIME)*100)+'%';
+  if(el){el.style.color=qTimeLeft<=10?'var(--wrong)':'var(--warn)';}
+  if(fill){fill.style.background=qTimeLeft<=10?'var(--wrong)':'var(--green)';}
+}
+function moveNext(){
+  if(current<29)renderQuestion(current+1);
+  else submitQuiz();
+}
+
+// ─── RENDER QUESTION ────────────────────────────────────────────────────────
+function renderQuestion(idx){
+  current=idx;
+  const q=questions[idx];
+  const isAns=answered[idx]!==null;
+  if(isAns){clearInterval(qTimer);}else{startQTimer();}
+  document.getElementById('q-counter').textContent=`Question ${idx+1} of 30`;
+  const pct=Math.round((idx/30)*100);
+  document.getElementById('q-pct').textContent=pct+'%';
+  document.getElementById('progress-fill').style.width=pct+'%';
+  const L=['A','B','C','D'];
+  const opts=q.opts.map((o,i)=>{
+    let cls='option';
+    if(isAns){if(i===q.ans)cls+=' correct';else if(i===answered[idx])cls+=' wrong';}
+    return `<button class="${cls}" ${isAns?'disabled':''} onclick="selectAnswer(${i})"><span class="opt-key">${L[i]}</span><span>${o}</span></button>`;
+  }).join('');
+  const autoSkip=answered[idx]===-1;
+  const expShow=isAns?' show':'';
+  const expTxt=autoSkip?`<strong>⏰ Time up!</strong> Correct answer: ${L[q.ans]}. ${q.exp}`:`<strong>💡 Explanation:</strong> ${q.exp}`;
+  const nav=`<div class="nav-row">
+    ${isAns&&idx<29?`<button class="btn btn-primary" onclick="renderQuestion(${idx+1})">Next →</button>`:''}
+    ${isAns&&idx===29?`<button class="btn btn-primary" onclick="submitQuiz()">Submit Quiz →</button>`:''}
+  </div>`;
+  document.getElementById('quiz-main').innerHTML=`
+    <div class="question-card">
+      <div class="q-header">
+        <div class="q-num">Q${idx+1}</div>
+        <div><div class="q-cat">${q.cat}</div><div class="q-text">${q.q}</div></div>
+      </div>
+      <div class="options">${opts}</div>
+      <div class="explanation${expShow}">${expTxt}</div>
+    </div>${nav}`;
+}
+
+function selectAnswer(optIdx){
+  if(answered[current]!==null)return;
+  clearInterval(qTimer);
+  answered[current]=optIdx;
+  if(optIdx===questions[current].ans)score++;
+  document.getElementById('live-score').textContent=score;
+  renderQuestion(current);
+}
+
+// ─── SUBMIT ─────────────────────────────────────────────────────────────────
+async function submitQuiz(){
+  clearInterval(mainTimer);clearInterval(qTimer);
+  document.getElementById('timer').style.display='none';
+  document.getElementById('score-display').style.display='none';
+  finalTimeTaken=Math.round((Date.now()-startTime)/1000);
+  const wrong=answered.filter((a,i)=>a!==null&&a!==-1&&a!==questions[i].ans).length;
+  const pct=Math.round((score/30)*100);
+  let rank,title,msg;
+  if(pct>=90){rank='🏆 CAMELOLOGIST';title='Outstanding!';msg='You have mastered camel science. IVSA Jaipur salutes you!';}
+  else if(pct>=75){rank='🥇 CAMEL CLINICIAN';title='Excellent Work!';msg="Strong performance. Review the missed questions and you're exam-ready.";}
+  else if(pct>=60){rank='🥈 CAMEL RESIDENT';title='Good Effort!';msg='Solid foundation. Focus on physiology and diseases to push higher.';}
+  else if(pct>=40){rank='🥉 CAMEL INTERN';title='Keep Going!';msg="You're building knowledge. Revisit the explanations carefully.";}
+  else{rank='🐪 CAMEL NOVICE';title='Just Getting Started!';msg="Camels are complex — don't give up. Retake after revision!";}
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('rank-badge').textContent=rank;
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-msg').textContent=msg;
+  document.getElementById('rb-correct').textContent=score;
+  document.getElementById('rb-wrong').textContent=wrong;
+  document.getElementById('rb-time').textContent=fmtTime(finalTimeTaken);
+  await addEntry({name:participant.name,email:participant.email,year:participant.year,lc:participant.lc,score,timeSec:finalTimeTaken,rank,ts:Date.now()});
+  showScreen('result-screen');
+}
+
+// ─── LEADERBOARD ────────────────────────────────────────────────────────────
+function goLeaderboard(){showScreen('leaderboard-screen');renderLeaderboard();}
+async function showLeaderboard(){showScreen('leaderboard-screen');await renderLeaderboard();}
+async function renderLeaderboard(){
+  const entries=await loadLB();
+  const podiumEl=document.getElementById('lb-podium');
+  const rowsEl=document.getElementById('lb-rows');
+  document.getElementById('lb-subtitle').textContent=`${entries.length} participant${entries.length!==1?'s':''} · Camelology Deep Dive`;
+  if(!entries.length){podiumEl.innerHTML='';rowsEl.innerHTML='<div class="lb-empty">No participants yet. Be the first to complete the quiz!</div>';return;}
+  const medals=[{cls:'first',medal:'🥇'},{cls:'second',medal:'🥈'},{cls:'third',medal:'🥉'}];
+  const top3=entries.slice(0,3);
+  const disp=top3.length===1?[top3[0]]:top3.length===2?[top3[1],top3[0]]:[top3[1],top3[0],top3[2]];
+  const dispM=top3.length===1?[medals[0]]:top3.length===2?[medals[1],medals[0]]:[medals[1],medals[0],medals[2]];
+  podiumEl.innerHTML=disp.map((e,i)=>{
+    const m=dispM[i];
+    const pct=Math.round((e.score/30)*100);
+    const isYou=participant.name&&e.name===participant.name&&e.ts&&(Date.now()-e.ts)<15000;
+    return`<div class="podium-card ${m.cls}"><div class="podium-medal">${m.medal}</div><div class="podium-name">${e.name}${isYou?'<span class="you-tag">YOU</span>':''}</div><div class="podium-info">${e.year}<br>${e.lc}</div><div class="podium-score">${e.score}/30</div><div class="podium-pct">${pct}% · ${fmtTime(e.timeSec)}</div></div>`;
+  }).join('');
+  const rc=['gold','silver','bronze'];
+  rowsEl.innerHTML=entries.map((e,i)=>{
+    const pct=Math.round((e.score/30)*100),b=getRankBadge(pct);
+    const isYou=participant.name&&e.name===participant.name&&e.ts&&(Date.now()-e.ts)<15000;
+    return`<div class="lb-row${isYou?' highlight':''}"><div class="lb-rank ${i<3?rc[i]:''}">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div><div class="lb-name">${e.name}${isYou?'<span class="you-tag">YOU</span>':''}</div><div class="lb-sub">${fmtTime(e.timeSec)}</div></div><div class="lb-year">${e.year}</div><div class="lb-score-val">${e.score}/30</div><div><span class="lb-badge ${b.cls}">${b.label}</span></div></div>`;
+  }).join('');
+}
+
+// ─── ADMIN ──────────────────────────────────────────────────────────────────
+function adminLogin(){
+  const pw=document.getElementById('admin-pw').value;
+  const err=document.getElementById('admin-login-err');
+  if(pw!==ADMIN_PW){err.style.display='block';return;}
+  err.style.display='none';
+  document.getElementById('admin-pw').value='';
+  showScreen('admin-screen');
+  renderAdminTable();
+}
+function adminLogout(){showScreen('entry-screen');}
+
+async function renderAdminTable(){
+  const entries=await loadLB();
+  const q=(document.getElementById('admin-search').value||'').toLowerCase();
+  const filtered=entries.filter(e=>
+    e.name.toLowerCase().includes(q)||
+    (e.email||'').toLowerCase().includes(q)||
+    (e.lc||'').toLowerCase().includes(q)
+  );
+  // stats
+  document.getElementById('stat-total').textContent=entries.length;
+  document.getElementById('stat-avg').textContent=entries.length?Math.round(entries.reduce((s,e)=>s+e.score,0)/entries.length):0;
+  document.getElementById('stat-top').textContent=entries.length?entries[0].score:0;
+  document.getElementById('stat-lcs').textContent=new Set(entries.map(e=>e.lc)).size;
+  const tbody=document.getElementById('admin-tbody');
+  const empty=document.getElementById('admin-empty');
+  if(!filtered.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=filtered.map((e,i)=>{
+    const realIdx=entries.indexOf(e);
+    const pct=Math.round((e.score/30)*100);
+    const d=e.ts?new Date(e.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+    return`<tr>
+      <td>${i+1}</td>
+      <td><strong>${e.name}</strong></td>
+      <td style="color:var(--muted);font-size:0.78rem;">${e.email||'—'}</td>
+      <td>${e.year}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${e.lc}">${e.lc}</td>
+      <td><span class="score-pill">${e.score}/30</span></td>
+      <td style="color:var(--muted);">${pct}%</td>
+      <td>${fmtTime(e.timeSec)}</td>
+      <td style="color:var(--muted);font-size:0.75rem;white-space:nowrap;">${d}</td>
+      <td><div class="admin-btns">
+        <button class="btn-sm edit" onclick="openEdit(${realIdx})">✏ Edit</button>
+        <button class="btn-sm del" onclick="deleteEntry(${realIdx})">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function deleteEntry(idx){
+  if(!confirm('Delete this participant entry? This cannot be undone.'))return;
+  const d=await loadLB();
+  d.splice(idx,1);
+  await saveLB(d);
+  renderAdminTable();
+}
+
+async function openEdit(idx){
+  const d=await loadLB();
+  const e=d[idx];
+  editingIdx=idx;
+  document.getElementById('edit-name').value=e.name||'';
+  document.getElementById('edit-email').value=e.email||'';
+  document.getElementById('edit-year').value=e.year||'1st Year';
+  document.getElementById('edit-lc').value=e.lc||'';
+  document.getElementById('edit-score').value=e.score||0;
+  document.getElementById('edit-error').style.display='none';
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('edit-modal').classList.remove('open');editingIdx=-1;}
+
+async function saveEdit(){
+  const name=document.getElementById('edit-name').value.trim();
+  const email=document.getElementById('edit-email').value.trim();
+  const year=document.getElementById('edit-year').value;
+  const lc=document.getElementById('edit-lc').value.trim();
+  const score=parseInt(document.getElementById('edit-score').value);
+  const err=document.getElementById('edit-error');
+  if(!name||!email||!lc||isNaN(score)||score<0||score>30){err.style.display='block';err.textContent='⚠ All fields required. Score must be 0–30.';return;}
+  err.style.display='none';
+  const d=await loadLB();
+  d[editingIdx]={...d[editingIdx],name,email,year,lc,score};
+  d.sort((a,b)=>b.score-a.score||a.timeSec-b.timeSec);
+  await saveLB(d);
+  closeModal();
+  renderAdminTable();
+}
+
+// ─── EXPORT CSV ─────────────────────────────────────────────────────────────
+async function exportCSV(){
+  const d=await loadLB();
+  if(!d.length){alert('No data to export.');return;}
+  const headers=['Rank','Name','Email','Year','IVSA LC','Score','Percentage','Time Taken','Date'];
+  const rows=d.map((e,i)=>[
+    i+1,
+    `"${(e.name||'').replace(/"/g,'""')}"`,
+    `"${(e.email||'').replace(/"/g,'""')}"`,
+    `"${(e.year||'').replace(/"/g,'""')}"`,
+    `"${(e.lc||'').replace(/"/g,'""')}"`,
+    e.score,
+    Math.round((e.score/30)*100)+'%',
+    fmtTime(e.timeSec),
+    e.ts?`"${new Date(e.ts).toLocaleString('en-IN')}"`:''
+  ]);
+  const csv=[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='IVSA_Jaipur_Camelology_Quiz_Results.csv';a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── MISC ───────────────────────────────────────────────────────────────────
+function reviewQuiz(){
+  document.getElementById('timer').style.display='none';
+  document.getElementById('score-display').style.display='none';
+  showScreen('quiz-screen');
+  renderQuestion(0);
+}
+function retakeQuiz(){
+  document.getElementById('entry-name').value=participant.name||'';
+  document.getElementById('entry-email').value=participant.email||'';
+  document.getElementById('entry-year').value=participant.year||'';
+  document.getElementById('entry-lc').value=participant.lc||'';
+  showScreen('entry-screen');
+}
+</script>
+</body>
+</html>
